@@ -11,4 +11,9 @@ Cada fatia termina testada e commitada.
 7. **Bolhas de Contas.** Geração de contas por nível, bolhas que sobem, vidas, teclado na tela e físico, com testes. Aceite: partida termina com 15 contas ou sem vidas; resultado vai para o painel.
 8. **CI e README.** Aceite: workflow roda `npm test`.
 
-Próximas fatias (depois do primeiro PR): jogo da memória, mais questões por área, PWA offline.
+## Fatia 2 (PR 2)
+
+9. **Memória.** Três temas (figuras, figura e palavra, conta e resultado) e 4, 6 ou 8 pares, com testes. Aceite: par certo fica marcado, par errado desvira, resultado vai para o painel (pares sobre jogadas).
+10. **App instalável e offline.** Manifesto, ícones, service worker com cache e botão de instalar. Aceite: teste garante que todo arquivo do `index.html` está no cache; instalação conferida no site publicado.
+
+Próximas fatias sugeridas: mais questões por área, publicação no GitHub Pages.
