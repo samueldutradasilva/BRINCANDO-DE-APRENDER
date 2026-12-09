@@ -30,7 +30,7 @@ Aberto direto pelo arquivo (`file://`), o jogo funciona normalmente, mas o naveg
 
 ### Publicar no GitHub Pages
 
-O workflow `.github/workflows/pages.yml` publica o jogo a cada mudança na `main`. Para ligar, uma vez só: no GitHub, **Settings > Pages > Build and deployment > Source: GitHub Actions**. O endereço fica `https://samueldutradasilva.github.io/brincando-de-aprender/`.
+O workflow `.github/workflows/pages.yml` publica o jogo a cada mudança na `main`. Para ligar, uma vez só: no GitHub, **Settings > Pages > Build and deployment > Source: GitHub Actions**. O endereço fica `https://samueldutradasilva.github.io/BRINCANDO-DE-APRENDER/`.
 
 ## Modo escolar
 
