@@ -1,0 +1,11 @@
+{
+  "name": "brincando-de-aprender",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Jogos didáticos para a escola, com modo escolar e voz em português do Brasil.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}
