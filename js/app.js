@@ -61,9 +61,11 @@
     });
     if (!visiveis.length) h += '<p class="painel">Nenhum jogo liberado. Peça ao professor para liberar nas configurações.</p>';
     h += '</div>';
+    if (BA.pwa && BA.pwa.podeInstalar()) h += '<div class="linha"><button class="btn leve" data-acao="instalar">📲 Instalar o jogo neste aparelho</button></div>';
     if (!narrador.disponivel()) h += '<p class="dica">Este navegador não tem leitura em voz alta. Os jogos funcionam normalmente, só sem o botão de ouvir.</p>';
     render(h, {
       jogar: abrirJogo,
+      instalar: function () { BA.pwa.instalar(); },
       trocar: function () { alunoAtual = null; inicio(); },
       config: function () { comPin(configuracoes); }
     });
@@ -243,6 +245,8 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
+
+  if (BA.pwa) BA.pwa.aoMudar(function () { if (telaAtual === "menu") menu(); });
 
   BA.app = { inicio: inicio, estado: function () { return estado; } };
   inicio();
