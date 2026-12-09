@@ -70,3 +70,10 @@ th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
 .teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:360px;margin:0 auto}
 .tecla{font:inherit;font-size:1.4rem;font-weight:800;padding:8px 0;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .tecla.ok{background:#0e8fa8;color:#fff;border-color:#0e8fa8}
+.cartas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+@media (min-width:360px){.cartas{grid-template-columns:repeat(4,1fr)}}
+.carta{font:inherit;aspect-ratio:4/5;border-radius:16px;border:0;cursor:pointer;font-size:2.4rem;font-weight:800;color:#fff;background:repeating-linear-gradient(45deg,#d0418a,#d0418a 10px,#b9357a 10px,#b9357a 20px);box-shadow:0 4px 0 rgba(0,0,0,.22);display:grid;place-items:center;padding:4px;word-break:break-word}
+.carta.aberta{background:var(--card);color:var(--ink);border:3px solid #d0418a}
+.carta.achada{background:var(--ok);border-color:var(--ok);color:#fff;cursor:default}
+.carta.longa{font-size:1rem}
+.carta.media{font-size:1.4rem}

@@ -95,7 +95,7 @@ A V1 traz três jogos: a Trilha PISA (portada do artefato), um jogo original de 
 - Contas e login de alunos: o modo escolar local resolve a V1.
 - Voz gravada ou TTS em nuvem pago: custo e privacidade; avaliar se a voz do navegador não bastar.
 - Mais jogos (memória, ciências, frações): entram fatia por fatia depois do primeiro PR.
-- Empacotar para a loja do Zorin/Flatpak: depois que os jogos estabilizarem.
+- Empacotar para a loja do Zorin/Flatpak: depois que os jogos estabilizarem. (A instalação como PWA entrou na fatia 2, ver decisão 0003.)
 
 ## Perguntas em aberto
 

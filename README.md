@@ -9,12 +9,28 @@ Coleção de jogos didáticos para o navegador, pensada para laboratórios escol
 | 🦉 **Trilha PISA** | Leitura, matemática e ciências, com perguntas que sobem ou descem de nível conforme a criança acerta ou erra. |
 | 🧩 **Monte a Palavra** | Leitura por sílabas: a criança toca nas sílabas na ordem certa para formar a palavra da figura. |
 | 🫧 **Bolhas de Contas** | Cálculo rápido: as contas sobem em bolhas e a criança digita o resultado antes que escapem. Quatro níveis: somar até 10, somar e subtrair até 20, tabuada e divisão. |
+| 🃏 **Memória** | Atenção e associação: achar pares de figuras iguais, figura com palavra escrita ou conta com resultado, com 4, 6 ou 8 pares. |
 
 Os jogos são originais. As mecânicas lembram as de coleções educativas conhecidas, como GCompris e TuxMath, mas nomes, arte e conteúdo são deste projeto.
 
 ## Como jogar
 
 Abra o arquivo `index.html` no navegador (dois cliques bastam). Para publicar na rede da escola, sirva a pasta com qualquer servidor estático, por exemplo `npx serve .`.
+
+## Instalar como aplicativo (funciona sem internet)
+
+Quando o jogo é aberto a partir de um endereço `https://` (por exemplo, GitHub Pages ou Netlify), ele pode ser instalado:
+
+- **Chrome, Edge e Chromium (Windows, Linux/Zorin, Chromebook, Android):** toque em **📲 Instalar o jogo neste aparelho** no menu, ou no ícone de instalar na barra de endereço.
+- **iPhone e iPad (Safari):** botão Compartilhar > **Adicionar à Tela de Início**.
+
+Depois da primeira visita, o jogo inteiro fica guardado no aparelho e abre mesmo sem internet. Quando há uma versão nova publicada, ela é baixada em segundo plano e aparece na próxima abertura.
+
+Aberto direto pelo arquivo (`file://`), o jogo funciona normalmente, mas o navegador não oferece a instalação.
+
+### Publicar no GitHub Pages
+
+O workflow `.github/workflows/pages.yml` publica o jogo a cada mudança na `main`. Para ligar, uma vez só: no GitHub, **Settings > Pages > Build and deployment > Source: GitHub Actions**. O endereço fica `https://samueldutradasilva.github.io/BRINCANDO-DE-APRENDER/`.
 
 ## Modo escolar
 
@@ -58,8 +74,8 @@ O projeto é HTML, CSS e JavaScript puro, sem build, para abrir direto pelo arqu
 npm test
 ```
 
-Precisa de Node 20 ou mais novo. A especificação, o plano em fatias e as decisões estão em [`docs/`](docs/).
+Precisa de Node 20 ou mais novo. Ao criar um arquivo novo usado pelo `index.html`, inclua-o também na lista `ARQUIVOS` do `sw.js` e aumente a `VERSAO`; o teste `tests/pwa.test.js` avisa se faltar algum. A especificação, o plano em fatias e as decisões estão em [`docs/`](docs/).
 
 ## Licença
 
-MIT. Veja [LICENSE](LICENSE).
+MIT. Veja [LICENSE](LICENSE). O ícone usa o emoji de mochila da fonte Noto Color Emoji (Google, licença Apache 2.0).
