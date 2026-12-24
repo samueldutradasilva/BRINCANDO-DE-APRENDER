@@ -6,12 +6,14 @@ Coleção de jogos didáticos para o navegador, pensada para laboratórios escol
 
 | Jogo | O que treina |
 | --- | --- |
-| 🦉 **Trilha PISA** | Leitura, matemática e ciências, com perguntas que sobem ou descem de nível conforme a criança acerta ou erra. |
-| 🧩 **Monte a Palavra** | Leitura por sílabas: a criança toca nas sílabas na ordem certa para formar a palavra da figura. |
-| 🫧 **Bolhas de Contas** | Cálculo rápido: as contas sobem em bolhas e a criança digita o resultado antes que escapem. Quatro níveis: somar até 10, somar e subtrair até 20, tabuada e divisão. |
+| 🦉 **Trilha PISA** | Leitura, matemática e ciências, com perguntas que sobem ou descem de nível conforme a criança acerta ou erra. Cada resposta leva a coruja um passo adiante, até o troféu. |
+| 🧩 **Monte a Palavra** | Leitura por sílabas: a criança toca nas sílabas, ou as arrasta, na ordem certa para formar a palavra da figura. Depois de dois erros seguidos, a sílaba certa fica destacada. São 30 palavras. |
+| 🫧 **Bolhas de Contas** | Cálculo rápido: as contas sobem em bolhas e a criança digita o resultado antes que escapem. Acertos seguidos multiplicam os pontos, a bolha de gelo deixa tudo devagar e a de coração devolve uma vida. Quatro níveis: somar até 10, somar e subtrair até 20, tabuada e divisão. |
 | 🃏 **Memória** | Atenção e associação: achar pares de figuras iguais, figura com palavra escrita ou conta com resultado, com 4, 6 ou 8 pares. |
 
-Os jogos são originais. As mecânicas lembram as de coleções educativas conhecidas, como GCompris e TuxMath, mas nomes, arte e conteúdo são deste projeto.
+Cada fase dá uma medalha de bronze, prata ou ouro. As estrelas e medalhas ficam salvas no navegador, separadas por aluno no modo escolar. O botão 🔊 do menu liga e desliga os efeitos sonoros (a voz é configurada à parte).
+
+Os jogos são originais. As mecânicas lembram as de coleções educativas conhecidas, como GCompris e TuxMath, mas não usam nomes, arte nem fases deles.
 
 ## Como jogar
 
@@ -74,8 +76,8 @@ O projeto é HTML, CSS e JavaScript puro, sem build, para abrir direto pelo arqu
 npm test
 ```
 
-Precisa de Node 20 ou mais novo. Ao criar um arquivo novo usado pelo `index.html`, inclua-o também na lista `ARQUIVOS` do `sw.js` e aumente a `VERSAO`; o teste `tests/pwa.test.js` avisa se faltar algum. A especificação, o plano em fatias e as decisões estão em [`docs/`](docs/).
+Precisa de Node 20 ou mais novo. Ao criar um arquivo novo usado pelo `index.html` ou uma ilustração em `imagens/`, inclua-o também na lista `ARQUIVOS` do `sw.js` e aumente a `VERSAO`; os testes `tests/pwa.test.js` e `tests/imagens.test.js` avisam se faltar algum. A especificação, o plano em fatias e as decisões estão em [`docs/`](docs/).
 
 ## Licença
 
-MIT. Veja [LICENSE](LICENSE). O ícone usa o emoji de mochila da fonte Noto Color Emoji (Google, licença Apache 2.0).
+MIT. Veja [LICENSE](LICENSE). As ilustrações de `imagens/` são do Fluent Emoji 3D (Microsoft, licença MIT) e a fonte é a Fredoka (licença SIL OFL). O ícone do app usa o emoji de mochila da fonte Noto Color Emoji (Google, licença Apache 2.0).

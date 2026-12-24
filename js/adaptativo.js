@@ -29,7 +29,13 @@
     return prog;
   }
 
-  var api = { novoProgresso: novoProgresso, proximaQuestao: proximaQuestao, registrarResposta: registrarResposta, NIVEL_MAX: NIVEL_MAX };
+  /* 3 = ouro, 2 = prata, 1 = bronze, 0 = sem medalha, conforme os acertos na trilha. */
+  function medalha(acertos, total) {
+    var parte = total ? acertos / total : 0;
+    return parte === 1 ? 3 : parte >= 0.6 ? 2 : parte >= 0.3 ? 1 : 0;
+  }
+
+  var api = { novoProgresso: novoProgresso, proximaQuestao: proximaQuestao, registrarResposta: registrarResposta, medalha: medalha, NIVEL_MAX: NIVEL_MAX };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else { raiz.BA = raiz.BA || {}; raiz.BA.adaptativo = api; }
 })(this);

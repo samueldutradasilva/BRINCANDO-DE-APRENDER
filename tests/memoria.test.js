@@ -55,3 +55,8 @@ test("partida acaba quando todos os pares são achados", () => {
   assert.ok(M.acabou(p));
   assert.equal(p.jogadas, 4);
 });
+
+test("medalha depende das jogadas por par", () => {
+  const m = (jogadas) => M.medalha({ jogadas, totalPares: 8 });
+  assert.deepEqual([m(8), m(14), m(15), m(20), m(21)], [3, 3, 2, 2, 1]);
+});

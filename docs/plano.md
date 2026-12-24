@@ -16,4 +16,9 @@ Cada fatia termina testada e commitada.
 9. **Memória.** Três temas (figuras, figura e palavra, conta e resultado) e 4, 6 ou 8 pares, com testes. Aceite: par certo fica marcado, par errado desvira, resultado vai para o painel (pares sobre jogadas).
 10. **App instalável e offline.** Manifesto, ícones, service worker com cache e botão de instalar. Aceite: teste garante que todo arquivo do `index.html` está no cache; instalação conferida no site publicado.
 
+## Fatia 3 (PR 3)
+
+11. **Visual.** Ilustrações, cenários, fonte, sons e tela de resultado comuns aos quatro jogos (decisão 0004). Aceite: toda figura citada existe e está no cache offline; as telas cabem em celular (412×860) e computador (1280×720) sem rolagem lateral.
+12. **Jogabilidade.** Medalhas e estrelas salvas por aluno, combos e bolhas especiais, sílabas arrastáveis com dica, cartas que viram, trilha com a coruja. Aceite: regras cobertas por testes; os quatro jogos jogados do início ao fim no navegador.
+
 Próximas fatias sugeridas: mais questões por área, publicação no GitHub Pages.

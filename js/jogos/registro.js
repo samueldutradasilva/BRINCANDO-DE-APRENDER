@@ -4,7 +4,7 @@
   var BA = raiz.BA = raiz.BA || {};
   var jogos = [];
 
-  /* jogo = { id, nome, icone, cor, desc, iniciar(ctx) } */
+  /* jogo = { id, nome, icone, imagem, cor, cena, fases, desc, iniciar(ctx) }. fases = quantas medalhas diferentes existem. */
   BA.registrarJogo = function (jogo) { jogos.push(jogo); };
   BA.listarJogos = function () { return jogos.slice(); };
   BA.buscarJogo = function (id) {
@@ -24,13 +24,23 @@
     return a;
   };
 
+  var aoTeclar = null;
+  if (raiz.document) raiz.document.addEventListener("keydown", function (ev) { if (aoTeclar && !ev.ctrlKey && !ev.metaKey && !ev.altKey) aoTeclar(ev); });
+
+  /* Teclado físico da tela atual. Vale até a próxima tela: ligarAcoes sempre o desliga. */
+  BA.aoTeclar = function (f) { aoTeclar = f; };
+
   /* Liga cliques em elementos com data-acao a funções de um mapa. */
   BA.ligarAcoes = function (raizEl, acoes) {
+    aoTeclar = null;
     raizEl.onclick = function (ev) {
       var alvo = ev.target.closest ? ev.target.closest("[data-acao]") : null;
       if (!alvo || !raizEl.contains(alvo) || alvo.disabled) return;
       var f = acoes[alvo.getAttribute("data-acao")];
-      if (f) f(alvo.getAttribute("data-valor"), alvo, ev);
+      if (!f) return;
+      var confete = document.querySelector(".confete");
+      if (confete) confete.remove(); // a comemoração não cobre a próxima tela
+      f(alvo.getAttribute("data-valor"), alvo, ev);
     };
   };
 })(this);

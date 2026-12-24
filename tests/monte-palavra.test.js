@@ -48,3 +48,19 @@ test("partida tem 6 palavras, 2 de cada nível, em ordem crescente", () => {
   assert.deepEqual(p.map((x) => x.n), [1, 1, 2, 2, 3, 3]);
   assert.equal(new Set(p.map(mp.palavra)).size, 6);
 });
+
+test("dica aparece depois de 2 erros seguidos, aponta a sílaba certa e some no acerto", () => {
+  const r = mp.novaRodada(mp.PALAVRAS.find((p) => mp.palavra(p) === "GATO"));
+  const errada = r.pecas.find((p) => !["GA", "TO"].includes(p.silaba)).id;
+  mp.tocar(r, errada);
+  assert.equal(mp.dica(r), null);
+  mp.tocar(r, errada);
+  const id = mp.dica(r);
+  assert.equal(r.pecas.find((p) => p.id === id).silaba, "GA");
+  assert.equal(mp.tocar(r, id), "certo");
+  assert.equal(mp.dica(r), null);
+});
+
+test("medalha conforme as palavras sem erro", () => {
+  assert.deepEqual([6, 5, 3, 2, 0].map((n) => mp.medalha(n, 6)), [3, 2, 2, 1, 1]);
+});

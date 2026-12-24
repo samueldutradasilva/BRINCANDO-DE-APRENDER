@@ -1,18 +1,23 @@
 /* Memória: encontrar pares. Cada par liga duas cartas que podem ter faces diferentes (figura e palavra, conta e resultado). */
 (function (raiz) {
   "use strict";
+  var MAX_PARES = 8;
+  /* pares: [face A, face B, fala]. `imagens` diz quais faces são ilustrações (nome em imagens/) e quais são texto. */
   var TEMAS = [
-    { id: "figuras", nome: "Figura com figura", desc: "Ache as duas figuras iguais", pares: [
-      ["🐶", "🐶", "cachorro"], ["🐱", "🐱", "gato"], ["🐸", "🐸", "sapo"], ["🦊", "🦊", "raposa"],
-      ["🐢", "🐢", "tartaruga"], ["🦉", "🦉", "coruja"], ["🐝", "🐝", "abelha"], ["🐠", "🐠", "peixe"]
+    { id: "figuras", nome: "Figura com figura", desc: "Ache as duas figuras iguais", imagens: [true, true], pares: [
+      ["cachorro", "cachorro", "cachorro"], ["gato", "gato", "gato"], ["sapo", "sapo", "sapo"], ["raposa", "raposa", "raposa"],
+      ["tartaruga", "tartaruga", "tartaruga"], ["coruja", "coruja", "coruja"], ["abelha", "abelha", "abelha"], ["peixe", "peixe", "peixe"],
+      ["leao", "leao", "leão"], ["coelho", "coelho", "coelho"], ["pinguim", "pinguim", "pinguim"], ["urso", "urso", "urso"]
     ] },
-    { id: "palavras", nome: "Figura com palavra", desc: "Ligue a figura à palavra escrita", pares: [
-      ["🍎", "MAÇÃ", "maçã"], ["🍌", "BANANA", "banana"], ["🍇", "UVA", "uva"], ["🥕", "CENOURA", "cenoura"],
-      ["🌽", "MILHO", "milho"], ["🍓", "MORANGO", "morango"], ["🍉", "MELANCIA", "melancia"], ["🍐", "PERA", "pera"]
+    { id: "palavras", nome: "Figura com palavra", desc: "Ligue a figura à palavra escrita", imagens: [true, false], pares: [
+      ["maca", "MAÇÃ", "maçã"], ["banana", "BANANA", "banana"], ["uva", "UVA", "uva"], ["cenoura", "CENOURA", "cenoura"],
+      ["milho", "MILHO", "milho"], ["morango", "MORANGO", "morango"], ["melancia", "MELANCIA", "melancia"], ["pera", "PERA", "pera"],
+      ["abacaxi", "ABACAXI", "abacaxi"], ["tomate", "TOMATE", "tomate"], ["pao", "PÃO", "pão"], ["ovo", "OVO", "ovo"]
     ] },
-    { id: "contas", nome: "Conta com resultado", desc: "Ligue cada conta ao seu resultado", pares: [
+    { id: "contas", nome: "Conta com resultado", desc: "Ligue cada conta ao seu resultado", imagens: [false, false], pares: [
       ["3 + 4", "7"], ["9 − 5", "4"], ["2 × 6", "12"], ["10 ÷ 2", "5"],
-      ["8 + 8", "16"], ["14 − 6", "8"], ["3 × 3", "9"], ["5 × 4", "20"]
+      ["8 + 8", "16"], ["14 − 6", "8"], ["3 × 3", "9"], ["5 × 4", "20"],
+      ["9 + 6", "15"], ["11 − 8", "3"], ["7 × 3", "21"], ["20 ÷ 2", "10"]
     ] }
   ];
 
@@ -31,13 +36,13 @@
   /* Monta a partida com `quantos` pares sorteados do tema. */
   function novaPartida(idTema, quantos, rnd) {
     var tema = buscarTema(idTema) || TEMAS[0];
-    quantos = Math.max(2, Math.min(quantos || 6, tema.pares.length));
+    quantos = Math.max(2, Math.min(quantos || 6, MAX_PARES));
     var escolhidos = embaralhar(tema.pares, rnd).slice(0, quantos);
     var cartas = [];
     escolhidos.forEach(function (p, i) {
       var fala = p[2] || null;
-      cartas.push({ par: i, face: p[0], fala: fala || p[0], virada: false, achada: false });
-      cartas.push({ par: i, face: p[1], fala: fala || p[1], virada: false, achada: false });
+      cartas.push({ par: i, face: p[0], imagem: tema.imagens[0], fala: fala || p[0], virada: false, achada: false });
+      cartas.push({ par: i, face: p[1], imagem: tema.imagens[1], fala: fala || p[1], virada: false, achada: false });
     });
     cartas = embaralhar(cartas, rnd).map(function (c, i) { c.id = i; return c; });
     return { tema: tema.id, cartas: cartas, abertas: [], pares: 0, totalPares: quantos, jogadas: 0 };
@@ -71,7 +76,13 @@
 
   function acabou(p) { return p.pares === p.totalPares; }
 
-  var api = { TEMAS: TEMAS, novaPartida: novaPartida, virar: virar, esconder: esconder, acabou: acabou };
+  /* 3 = ouro, 2 = prata, 1 = bronze: depende de quantas jogadas foram gastas por par. */
+  function medalha(p) {
+    if (p.jogadas <= Math.ceil(p.totalPares * 1.75)) return 3;
+    return p.jogadas <= Math.ceil(p.totalPares * 2.5) ? 2 : 1;
+  }
+
+  var api = { TEMAS: TEMAS, novaPartida: novaPartida, virar: virar, esconder: esconder, medalha: medalha, acabou: acabou };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else { raiz.BA = raiz.BA || {}; raiz.BA.memoria = api; }
 })(this);

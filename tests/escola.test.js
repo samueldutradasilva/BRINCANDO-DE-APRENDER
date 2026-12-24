@@ -110,3 +110,31 @@ test("CSV: cabeçalho, BOM para o Excel, aspas escapadas e sem injeção de fór
   assert.ok(linhas[2].includes('"\'+Rui"'));
   assert.ok(linhas[3].includes('"(aluno removido)"'));
 });
+
+test("medalha só melhora, é separada por aluno e some com o aluno ou ao apagar resultados", () => {
+  const E2 = require("../js/escola.js");
+  const e = E2.estadoPadrao();
+  const ana = E2.adicionarAluno(e, "Ana"), bia = E2.adicionarAluno(e, "Bia");
+  assert.equal(E2.registrarMedalha(e, ana.id, "memoria", "contas-6", 2), true);
+  assert.equal(E2.registrarMedalha(e, ana.id, "memoria", "contas-6", 1), false);
+  assert.equal(E2.registrarMedalha(e, ana.id, "memoria", "contas-8", 0), false);
+  assert.equal(E2.medalhaDe(e, ana.id, "memoria", "contas-6"), 2);
+  assert.equal(E2.contarMedalhas(e, ana.id, "memoria"), 1);
+  assert.equal(E2.contarMedalhas(e, bia.id, "memoria"), 0);
+  E2.removerAluno(e, ana.id);
+  assert.equal(E2.medalhaDe(e, ana.id, "memoria", "contas-6"), 0);
+  E2.registrarMedalha(e, null, "memoria", "contas-6", 3);
+  E2.registrarMedalha(e, bia.id, "memoria", "contas-6", 3);
+  E2.apagarResultados(e);
+  assert.equal(E2.medalhaDe(e, bia.id, "memoria", "contas-6"), 0);
+  assert.equal(E2.medalhaDe(e, null, "memoria", "contas-6"), 3, "o progresso do modo casa fica");
+});
+
+test("progresso corrompido no navegador é limpo ao carregar", () => {
+  const E2 = require("../js/escola.js");
+  const bruto = '{"versao":1,"som":false,"progresso":{"casa":{"estrelas":7,"medalhas":{"memoria:contas-6":2,"x:<img>":3,"memoria:figuras-4":9}},"__proto__":{"estrelas":1},"abc":{"estrelas":5},"2":{"estrelas":-4,"medalhas":"x"}}}';
+  const e = E2.carregar({ getItem: () => bruto });
+  assert.deepEqual(e.progresso, { casa: { estrelas: 7, medalhas: { "memoria:contas-6": 2 } }, 2: { estrelas: 0, medalhas: {} } });
+  assert.equal(e.som, false);
+  assert.equal(E2.carregar({ getItem: () => '{"versao":1}' }).som, true, "dados antigos continuam valendo");
+});
