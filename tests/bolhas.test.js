@@ -69,3 +69,65 @@ test("partida acaba depois de gerar todas as bolhas e esvaziar a tela", () => {
   assert.equal(p.acertos, 15);
   assert.equal(p.vidas, 3);
 });
+
+const bolha = (id, resposta, y, tipo = "comum") => ({ id, tipo, y, conta: { texto: "c" + id, resposta } });
+
+test("combo: 3 seguidas valem 2x, 6 valem 3x; erro ou bolha perdida zera", () => {
+  const p = B.novaPartida(1);
+  const ganhos = [];
+  for (let i = 1; i <= 7; i++) { p.bolhas = [bolha(i, i, 0.5)]; ganhos.push(B.responder(p, i).ganhou); }
+  assert.deepEqual(ganhos, [10, 10, 20, 20, 20, 30, 30]);
+  assert.equal(p.pontos, 140);
+  p.bolhas = [bolha(20, 5, 0.5)];
+  B.responder(p, 99);
+  assert.equal(p.combo, 0);
+  B.responder(p, 5);
+  p.bolhas = [bolha(21, 5, 0.999)];
+  B.passo(p, 1);
+  assert.equal(p.combo, 0);
+  assert.equal(p.melhorCombo, 7);
+  assert.deepEqual(p.perdidas.map((c) => c.texto), ["c21"]);
+});
+
+test("bolha de gelo desacelera por 5 segundos e a de coração devolve vida sem passar de 3", () => {
+  const p = B.novaPartida(1);
+  p.geradas = p.total;
+  p.bolhas = [bolha(1, 1, 0.1, "gelo"), bolha(2, 2, 0.1, "coracao"), bolha(3, 3, 0.1, "coracao"), bolha(4, 4, 0)];
+  p.vidas = 2;
+  B.responder(p, 2); assert.equal(p.vidas, 3);
+  B.responder(p, 3); assert.equal(p.vidas, 3);
+  const alvo = p.bolhas.find((b) => b.id === 4);
+  B.passo(p, 1); const normal = alvo.y;
+  B.responder(p, 1);
+  B.passo(p, 1); assert.ok(alvo.y - normal < normal / 2, "com gelo sobe devagar");
+  for (let i = 0; i < 5; i++) B.passo(p, 1);
+  const antes = alvo.y;
+  B.passo(p, 1); assert.ok(alvo.y - antes > normal * 0.9, "depois do gelo volta ao normal");
+});
+
+test("estoura sozinha só quando não há dúvida sobre o que foi digitado", () => {
+  const p = B.novaPartida(3);
+  p.bolhas = [bolha(1, 1, 0.5), bolha(2, 12, 0.5), bolha(3, 7, 0.5)];
+  assert.equal(B.prontoParaEstourar(p, "1"), false, "1 pode ser começo de 12");
+  assert.equal(B.prontoParaEstourar(p, "12"), true);
+  assert.equal(B.prontoParaEstourar(p, "7"), true);
+  assert.equal(B.prontoParaEstourar(p, "8"), false);
+});
+
+test("bolhas seguidas nunca nascem na mesma faixa", () => {
+  const p = B.novaPartida(1);
+  const xs = [];
+  while (p.geradas < p.total) {
+    for (const e of B.passo(p, 0.5)) if (e.tipo === "nova") xs.push(e.bolha.x);
+    p.bolhas = []; p.vidas = 3;
+  }
+  for (let i = 1; i < xs.length; i++) {
+    assert.notEqual(xs[i], xs[i - 1]);
+    if (i > 1) assert.notEqual(xs[i], xs[i - 2]);
+  }
+});
+
+test("medalha: ouro sem perder bolha, prata ao chegar ao fim, bronze com 5 acertos", () => {
+  const m = (acertos, vidas) => B.medalha({ acertos, vidas, total: 15 });
+  assert.deepEqual([m(15, 3), m(13, 1), m(5, 0), m(4, 0)], [3, 2, 1, 0]);
+});

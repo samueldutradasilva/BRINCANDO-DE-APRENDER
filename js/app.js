@@ -10,7 +10,7 @@
 
   var estado = E.carregar(armazenamento);
   var alunoAtual = null;
-  var estrelas = 0;
+  var AVATARES = ["raposa", "leao", "coelho", "pinguim", "sapo", "urso", "gato", "polvo", "macaco", "tartaruga", "cachorro", "baleia"];
   var telaAtual = null;
   var confirmandoApagar = false;
 
@@ -25,6 +25,12 @@
     raiz.speechSynthesis.addEventListener("voiceschanged", function () { if (telaAtual === "config") configuracoes(); });
   }
 
+  BA.sons.ligar(estado.som);
+
+  function idAluno() { return alunoAtual ? alunoAtual.id : null; }
+  function estrelas() { return E.progressoDe(estado, idAluno()).estrelas; }
+  function avatar(aluno) { return BA.fig(AVATARES[aluno.id % AVATARES.length], "avatar"); }
+
   function salvar() { E.salvar(armazenamento, estado); narrador.opcoes = Object.assign(narrador.opcoes, estado.voz); }
   function render(html, acoes) { app.innerHTML = html; BA.ligarAcoes(app, acoes || {}); app.scrollTop = 0; raiz.scrollTo && raiz.scrollTo(0, 0); }
   function nomesJogos() { var m = {}; BA.listarJogos().forEach(function (j) { m[j.id] = j.nome; }); return m; }
@@ -38,26 +44,29 @@
 
   function escolherAluno() {
     telaAtual = "alunos";
+    BA.cena("colinas");
     var h = '<div class="topo"><h1>Quem vai jogar?</h1><button class="btn leve" data-acao="config">⚙️ Professor</button></div>';
-    if (estado.turma) h += '<p class="mut">' + esc(estado.turma) + '</p>';
+    if (estado.turma) h += '<p>' + esc(estado.turma) + '</p>';
     h += '<div class="alunos">';
-    estado.alunos.forEach(function (a) { h += '<button class="aluno" data-acao="aluno" data-valor="' + a.id + '">' + esc(a.nome) + '</button>'; });
+    estado.alunos.forEach(function (a) { h += '<button class="aluno" data-acao="aluno" data-valor="' + a.id + '">' + avatar(a) + '<span>' + esc(a.nome) + '</span></button>'; });
     h += '</div>';
     render(h, {
-      aluno: function (v) { alunoAtual = E.buscarAluno(estado, parseInt(v, 10)); estrelas = 0; menu(); },
+      aluno: function (v) { alunoAtual = E.buscarAluno(estado, parseInt(v, 10)); menu(); },
       config: function () { comPin(configuracoes); }
     });
   }
 
   function menu() {
     telaAtual = "menu";
-    var h = '<div class="topo"><div class="estrelas">⭐ ' + estrelas + '</div><div class="dir">';
-    if (alunoAtual) h += '<span>👋 ' + esc(alunoAtual.nome) + '</span><button class="btn leve peq" data-acao="trocar">Trocar</button>';
-    h += '<button class="btn leve peq" data-acao="config" aria-label="Configurações">⚙️</button></div></div>';
-    h += '<div class="mascote" aria-hidden="true">🎒</div><h1>Brincando de Aprender</h1><p class="mut">Escolha um jogo para começar.</p><div class="lista-jogos">';
+    BA.cena("colinas");
+    var h = '<div class="topo">' + BA.contadorEstrelas(estrelas()) + '<div class="dir">';
+    if (alunoAtual) h += '<span class="quem">' + avatar(alunoAtual) + esc(alunoAtual.nome) + '</span><button class="btn leve" data-acao="trocar">Trocar</button>';
+    h += '<button class="btn leve redondo" data-acao="som" aria-pressed="' + estado.som + '" aria-label="Efeitos sonoros">' + (estado.som ? "🔊" : "🔇") + '</button><button class="btn leve redondo" data-acao="config" aria-label="Configurações">⚙️</button></div></div>';
+    h += '<header class="capa">' + BA.fig("mochila", "mascote") + '<div><h1>Brincando de Aprender</h1><p>Escolha um jogo para começar.</p></div></header><div class="lista-jogos">';
     var visiveis = BA.listarJogos().filter(function (j) { return E.jogoLiberado(estado, j.id); });
-    visiveis.forEach(function (j) {
-      h += '<button class="cartao-jogo" style="--accent:' + esc(j.cor) + '" data-acao="jogar" data-valor="' + esc(j.id) + '"><span class="ic" aria-hidden="true">' + j.icone + '</span><span><b>' + esc(j.nome) + '</b><small>' + esc(j.desc) + '</small></span></button>';
+    visiveis.forEach(function (j, i) {
+      var feitas = E.contarMedalhas(estado, idAluno(), j.id);
+      h += '<button class="cartao-jogo" style="--accent:' + esc(j.cor) + ';--i:' + i + '" data-acao="jogar" data-valor="' + esc(j.id) + '">' + BA.fig(j.imagem, "retrato") + '<b>' + esc(j.nome) + '</b><small>' + esc(j.desc) + '</small><span class="conquistas">' + BA.fig("ouro") + feitas + ' de ' + j.fases + (j.fases === 1 ? " medalha" : " medalhas") + '</span></button>';
     });
     if (!visiveis.length) h += '<p class="painel">Nenhum jogo liberado. Peça ao professor para liberar nas configurações.</p>';
     h += '</div>';
@@ -66,6 +75,7 @@
     render(h, {
       jogar: abrirJogo,
       instalar: function () { BA.pwa.instalar(); },
+      som: function () { estado.som = !estado.som; BA.sons.ligar(estado.som); salvar(); menu(); BA.sons.tocar("acerto"); },
       trocar: function () { alunoAtual = null; inicio(); },
       config: function () { comPin(configuracoes); }
     });
@@ -75,16 +85,19 @@
     var jogo = BA.buscarJogo(id);
     if (!jogo || !E.jogoLiberado(estado, id)) return menu();
     telaAtual = "jogo";
-    app.onclick = null;
+    BA.cena(jogo.cena, jogo.tom);
     var ctx = {
       tela: app,
       narrador: narrador,
       lerAuto: function () { return !!estado.voz.lerAuto; },
-      estrelas: function () { return estrelas; },
-      ganharEstrela: function () { estrelas++; },
+      estrelas: estrelas,
+      ganharEstrela: function () { E.progressoDe(estado, idAluno()).estrelas++; salvar(); },
+      medalha: function (fase) { return E.medalhaDe(estado, idAluno(), id, fase); },
       terminar: function (r) {
-        E.registrarResultado(estado, { alunoId: alunoAtual ? alunoAtual.id : null, jogo: id, fase: r.fase, acertos: r.acertos, total: r.total });
+        E.registrarResultado(estado, { alunoId: idAluno(), jogo: id, fase: r.fase, acertos: r.acertos, total: r.total });
+        var recorde = E.registrarMedalha(estado, idAluno(), id, r.fase, r.medalha);
         salvar();
+        return { recorde: recorde };
       },
       voltar: inicio
     };
@@ -95,6 +108,7 @@
   function comPin(destino) {
     if (estado.modo !== "escola" || !estado.pinHash) return destino();
     telaAtual = "pin";
+    BA.cena("colinas");
     var h = '<div class="topo"><button class="btn leve" data-acao="voltar">← Voltar</button></div><div class="painel"><h2>Área do professor</h2><label class="campo"><span>Digite o PIN</span><input type="password" inputmode="numeric" autocomplete="off" id="pin" maxlength="8"></label><p id="erro-pin" class="mut" role="alert"></p><div class="linha"><button class="btn" data-acao="entrar">Entrar</button></div></div>';
     render(h, {
       voltar: inicio,
@@ -111,6 +125,7 @@
 
   function configuracoes() {
     telaAtual = "config";
+    BA.cena("colinas");
     var vozes = BA.voz.vozesPortugues(narrador.vozes());
     var atual = narrador.vozAtual();
     var h = '<div class="topo"><button class="btn leve" data-acao="voltar">← Voltar</button><h2 style="margin:0">Configurações</h2></div>';
@@ -146,13 +161,13 @@
       });
       h += '<h3>Jogos liberados</h3>';
       BA.listarJogos().forEach(function (j) {
-        h += '<label class="campo" style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" class="liberado" value="' + esc(j.id) + '"' + (E.jogoLiberado(estado, j.id) ? " checked" : "") + '> ' + j.icone + ' ' + esc(j.nome) + '</label>';
+        h += '<label class="campo" style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" class="liberado" value="' + esc(j.id) + '"' + (E.jogoLiberado(estado, j.id) ? " checked" : "") + '> ' + BA.fig(j.imagem, "mini") + ' ' + esc(j.nome) + '</label>';
       });
       h += '<h3>PIN do professor</h3><p class="mut peq">' + (estado.pinHash ? "PIN definido. Digite outro para trocar." : "Sem PIN: qualquer pessoa pode abrir esta tela.") + ' O PIN evita que os alunos mexam por acidente; não é uma senha forte.</p>';
       h += '<div class="linha" style="flex-wrap:nowrap"><input type="password" inputmode="numeric" id="novo-pin" maxlength="8" placeholder="4 a 8 números" autocomplete="new-password"><button class="btn" data-acao="pin">Salvar PIN</button></div><p id="msg-pin" class="mut peq" role="alert"></p>';
       h += '<div class="linha"><button class="btn" data-acao="painel">📊 Ver resultados da turma</button></div>';
     }
-    h += '</div><p class="mut peq">Os dados ficam só neste navegador, neste computador.</p>';
+    h += '</div><p class="nota peq">Os dados ficam só neste navegador, neste computador.</p>';
 
     render(h, {
       voltar: function () { inicio(); },
@@ -210,7 +225,7 @@
     if (!estado.alunos.length) h += '<p class="mut">Cadastre alunos para ver os resultados por aluno.</p>';
     else {
       h += '<table><thead><tr><th>Aluno</th>';
-      jogos.forEach(function (j) { h += '<th>' + j.icone + ' ' + esc(j.nome) + '</th>'; });
+      jogos.forEach(function (j) { h += '<th>' + esc(j.nome) + '</th>'; });
       h += '</tr></thead><tbody>';
       estado.alunos.forEach(function (a) {
         h += '<tr><td>' + esc(a.nome) + '</td>';
@@ -225,7 +240,7 @@
     h += '<div class="linha"><button class="btn" data-acao="csv">⬇️ Exportar CSV</button>';
     h += confirmandoApagar
       ? '<button class="btn perigo" data-acao="apagar-sim">Confirmar: apagar tudo</button><button class="btn leve" data-acao="apagar-nao">Cancelar</button>'
-      : '<button class="btn leve" data-acao="apagar">Apagar resultados</button>';
+      : '<button class="btn leve" data-acao="apagar">Apagar resultados e medalhas</button>';
     h += '</div></div>';
     render(h, {
       voltar: function () { confirmandoApagar = false; configuracoes(); },

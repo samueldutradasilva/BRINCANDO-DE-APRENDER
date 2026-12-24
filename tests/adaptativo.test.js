@@ -57,3 +57,8 @@ test("banco da Trilha PISA: 3 mundos, 6 questões cada, 2 por nível, respostas 
     }
   }
 });
+
+test("medalha conforme os acertos na trilha", () => {
+  const { medalha } = require("../js/adaptativo.js");
+  assert.deepEqual([6, 5, 4, 3, 2, 1, 0].map((n) => medalha(n, 6)), [3, 2, 2, 1, 1, 0, 0]);
+});
